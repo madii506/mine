@@ -25,7 +25,7 @@ Static pages + Vercel Node functions. No build step, no dependencies.
 ## Deploy (Vercel)
 1. New project from this folder (Framework: Other, no build command).
 2. Environment variables, never committed:
-   - `MINE_SECRET`: 64 random hex chars (`openssl rand -hex 32`). Signs challenges. Required.
+   - `MINE_SECRET` (optional): 64 hex chars that sign challenges. Without it, the pool makes its own secret on first use and keeps it in Redis (`mine:secret`), so every instance signs with the same one.
    - `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`: required in production (serverless memory does not persist). Free Upstash Redis works.
    - `RPC_URL`: a keyed Solana RPC (Helius etc.) for the vault and holdings reads. Public RPCs rate-limit.
    - `MINE_MIN_BITS` (optional, default 24).
