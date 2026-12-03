@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINE</title>
+<meta name="description" content="Every proof the MINE pool accepted, and a checker that re-does the SHA-256 in your browser.">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:title" content="MINE">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/JBM.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/css/m.css?v=4">
+</head>
+<body class="page-proofs">
+<main class="app">
+  <div class="ph">
+    <div><h1>Proofs</h1><p>The newest proofs the pool accepted, and a checker that re-does any proof's SHA-256 with your browser's own crypto, not ours.</p></div>
+    <div class="ph-r"><span class="chip" id="fState"><span class="dot"></span>connecting</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="pn">
+      <div class="pn-h">Latest proofs <em id="pFeedN">—</em></div>
+      <div class="feed tall" id="pFeed"><div class="empty">Reading the pool…</div></div>
+    </div>
+    <div class="pn">
+      <div class="pn-h">Check a proof <em id="kState">paste or open one from the miner</em></div>
+      <form class="ctrl chk" id="kForm" autocomplete="off">
+        <div class="field"><label for="kSeed">Seed · 32 bytes hex</label><input id="kSeed" spellcheck="false" maxlength="64"></div>
+        <div class="field"><label for="kWallet">Wallet</label><input id="kWallet" spellcheck="false" maxlength="44"></div>
+        <div class="row3"><div class="field"><label for="kNonce">Nonce</label><input id="kNonce" inputmode="numeric" spellcheck="false" maxlength="20"></div><div class="field"><label for="kBits">Target bits</label><input id="kBits" inputmode="numeric" maxlength="2"></div></div>
+        <div class="row"><button type="submit" class="btn pri">Check</button><span class="m">SHA-256 by WebCrypto, independent of the miner's code.</span></div>
+      </form>
+      <div class="kout" id="kOut" hidden>
+        <div class="pre3"><span class="s">seed</span><span class="w">wallet</span><span class="n">nonce</span></div>
+        <code class="hexout" id="kPre"></code>
+        <div class="kv"><div>SHA-256 <b id="kHash" class="mono">—</b></div><div>Leading zero bits <b id="kZeros">—</b></div><div>Verdict <b id="kVerdict">—</b></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script src="/assets/js/proofs.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINE</title>
+<meta name="description" content="The MINE pool live: rate, miners, proofs and the leaders of the last hour, read from the pool's own store.">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:title" content="MINE">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/JBM.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/css/m.css?v=4">
+</head>
+<body class="page-pool">
+<main class="app">
+  <div class="ph">
+    <div><h1>Pool</h1><p>Every proof the pool has accepted, window by window, straight from its own store. Refreshes every five seconds.</p></div>
+    <div class="ph-r"><span class="chip" id="qState"><span class="dot"></span>connecting</span><span class="chip au" id="qPhase">pre-launch</span></div>
+  </div>
+
+  <div class="stats qstats">
+    <div class="st"><span>Pool rate</span><b id="qRate">—</b><small>last full window</small></div>
+    <div class="st"><span>Miners</span><b id="qMiners">—</b><small>last full window</small></div>
+    <div class="st"><span>Proofs</span><b id="qProofs">—</b><small>last full window</small></div>
+    <div class="st"><span>This window</span><b id="qWin">—</b><small id="qWinS">closes in —</small></div>
+  </div>
+
+  <div class="grid2">
+    <div class="pn">
+      <div class="pn-h">Work per window · last hour <em id="qPeak">—</em></div>
+      <div class="qchart"><canvas id="qChart" aria-hidden="true"></canvas></div>
+    </div>
+    <div class="pn">
+      <div class="pn-h">Leaders · last hour <em id="qLeadN">—</em></div>
+      <div id="qLead"><div class="empty">Reading the pool…</div></div>
+    </div>
+  </div>
+
+  <div class="pn feedp">
+      <div class="pn-h">Latest proofs <em id="pFeedN">—</em></div>
+      <div class="feed" id="pFeed"><div class="empty">Reading the pool…</div></div>
+  </div>
+  <div class="grid3">
+    <div class="pn">
+      <div class="pn-h">Your wallet <em id="qYouS">—</em></div>
+      <div class="kv" id="qYou"><div>Wallet <b id="qYouA">connect or mine first</b></div><div>Work · last hour <b id="qYouW">—</b></div><div>Share · last hour <b id="qYouP">—</b></div><div>Rank <b id="qYouR">—</b></div></div>
+    </div>
+    <div class="pn">
+      <div class="pn-h">Payouts <em>SOL · every window</em></div>
+      <div class="empty" id="qPay">No payouts yet. Rewards start at launch, and every payout will be listed here with its transaction.</div>
+    </div>
+    <div class="pn">
+      <div class="pn-h">Rules</div>
+      <div class="kv">
+        <div>Easiest proof <b>24 zero bits</b></div>
+        <div>Credit per proof <b>2<sup>target</sup> hashes</b></div>
+        <div>Window <b>60 s</b></div>
+        <div>Seed lifetime <b>10 min · single wallet</b></div>
+        <div>Fees <b>80 miners · 10 burn · 10 infra</b></div>
+        <div>Paid wallets <b>hold 100,000 $MINE</b></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script src="/assets/js/poolpage.js?v=1"></script>
+</body>
+</html>

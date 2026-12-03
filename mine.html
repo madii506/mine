@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINE</title>
+<meta name="description" content="Mine in your browser: real SHA-256 proofs from every CPU thread and the GPU, checked by the pool.">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:title" content="MINE">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/JBM.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/css/m.css?v=4">
+</head>
+<body class="page-mine">
+<main class="app">
+  <div class="ph">
+    <div><h1>Mine</h1><p>Real SHA-256 in this tab, on every CPU thread and the GPU. Each proof is checked by the pool and credited to your wallet.</p></div>
+    <div class="ph-r"><span class="chip au" id="mPhase">pre-launch</span><span class="chip" id="mWin">window —</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="pn">
+      <div class="pn-h">Rig <em id="mState"><span class="dot"></span>idle</em></div>
+      <div class="rig"><canvas id="rig" aria-hidden="true"></canvas>
+        <div class="over"><div><div class="big" id="mRate">0 H/s</div><small id="mRateSub">hashrate</small></div><div class="o-r"><div class="big" id="mProofs">0</div><small>proofs accepted</small></div></div>
+      </div>
+      <div class="ctrl">
+        <div class="row"><button type="button" class="btn pri" id="mGo" disabled>Start mining</button><span class="m" id="mWhy">Connect a wallet first.</span></div>
+        <div class="row tune">
+          <div class="field thr"><label for="mThr">CPU threads <b id="mThrV">1</b></label><input class="slider" type="range" id="mThr" min="1" max="4" value="1"></div>
+          <div class="field"><label>GPU</label><div class="seg" id="mGpu"><button type="button" data-v="1">On</button><button type="button" data-v="0" class="on">Off</button></div></div>
+          <div class="field"><label>Target</label><b class="tgt" id="mTgt">24 bits</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="pn">
+        <div class="pn-h">Gate <em id="mGateN">0 / 3</em></div>
+        <div class="gate">
+          <div class="ck" id="gWallet"><i></i><span>Wallet <em id="gWalletT">not connected</em></span><button type="button" class="btn sec sm" data-wallet data-label="Connect">Connect</button></div>
+          <form class="paste" id="mPaste" autocomplete="off"><input id="mAddr" placeholder="or paste a Solana address" spellcheck="false" aria-label="Solana address to mine for"><button type="submit" class="btn sec sm">Use</button></form>
+          <div class="ck wait" id="gHold"><i></i><span>Holds 100,000 $MINE <em id="gHoldT">checked at payout · opens at launch</em></span></div>
+          <div class="ck" id="gPool"><i></i><span>Pool seed <em id="gPoolT">asked for when you start</em></span></div>
+        </div>
+      </div>
+      <div class="pn">
+        <div class="pn-h">This window <em id="mWinState"><span class="dot"></span>pool</em></div>
+        <div class="kv">
+          <div>Your work <b id="kMine">0</b></div>
+          <div>Pool work <b id="kPool">—</b></div>
+          <div>Your share <b id="kShare">—</b></div>
+          <div>Closes in <b id="kClose">—</b></div>
+          <div>Accepted · rejected <b id="kAR">0 · 0</b></div>
+          <div>Payout <b id="kPay">none before launch</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn logp">
+    <div class="pn-h">Proof log <em id="mLogN">nothing yet</em></div>
+    <div class="log" id="mLog" aria-live="polite"><div class="lo-empty"><span></span><span></span><span>Start mining and every proof shows up here, with the pool's verdict.</span><span></span></div></div>
+  </div>
+</main>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script src="/assets/js/sha.js?v=1"></script>
+<script src="/assets/js/gpu.js?v=1"></script>
+<script src="/assets/js/miner.js?v=2"></script>
+</body>
+</html>

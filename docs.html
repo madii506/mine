@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINE</title>
+<meta name="description" content="How MINE works: browser proof of work, 60-second windows, fees, and Winternitz vaults on Solana.">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:title" content="MINE">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/Gelasio.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/css/m.css?v=4">
+</head>
+<body class="page-docs">
+<main class="app">
+  <div class="ph"><div><h1>Docs</h1><p>Everything MINE does, the exact math behind it, and what is not built yet.</p></div></div>
+  <div class="doc">
+    <nav class="toc" aria-label="Contents">
+      <a href="#what">What MINE is</a><a href="#proofs">Proofs</a><a href="#rig">The rig</a><a href="#windows">Windows and rewards</a><a href="#rejects">Rejections</a><a href="#vault">The vault</a><a href="#qday">Q-Day</a><a href="#api">API</a><a href="#risks">Risks</a><a href="#faq">FAQ</a>
+    </nav>
+    <div>
+      <section id="what">
+        <div class="eye">01 — Overview</div>
+        <h2>What MINE is</h2>
+        <p>MINE turns a browser tab into a miner. Your device hashes, the pool checks every proof with one hash of its own, and work is counted per wallet in 60-second windows. Rewards are SOL from <b>$MINE creator fees</b>, split by work.</p>
+        <p>The second half is where the SOL goes: a <b>Winternitz vault</b>, an address locked by Keccak hash chains instead of an Ed25519 key, so a future quantum computer has no curve to attack.</p>
+        <p>Before launch, proofs are checked and credited as work exactly as they will be after it. Nothing is paid out until the token exists.</p>
+      </section>
+      <section id="proofs">
+        <div class="eye">02 — Mining</div>
+        <h2>Proofs</h2>
+        <p>The pool signs a challenge for one wallet. It carries a random 32-byte seed, a target and a ten-minute expiry. Your device searches for a nonce that makes this hash start with at least <b>target</b> zero bits:</p>
+<pre>preimage = seed (32 bytes) ‖ wallet (32 bytes) ‖ nonce (8 bytes, little-endian)
+hash     = SHA-256(preimage)
+valid    = leading_zero_bits(hash) ≥ target      (target ≥ 24)
+credit   = 2^target hashes of work</pre>
+        <p>The target is fixed when the challenge is issued, not when the proof is sent, so a lucky hash with extra zeros earns the same as any other proof at that target. The miner asks for a target that lands a proof every few seconds at your measured rate, which keeps the pool's load flat however fast your device is. Expected credit per hash is the same at every target.</p>
+        <p>Because the wallet is inside the preimage, a proof can only credit the wallet it was mined for. Seeds are derived from the pool's secret and the challenge id, so the pool stores nothing per challenge.</p>
+      </section>
+      <section id="rig">
+        <div class="eye">03 — Hardware</div>
+        <h2>The rig</h2>
+        <p>The first 64 bytes of every preimage never change within a challenge, so the miner compresses them once (the <b>midstate</b>) and each nonce costs a single SHA-256 block. CPU threads run in Web Workers; the slider picks how many. Where the browser has <b>WebGPU</b>, a compute shader does the same block on thousands of GPU threads.</p>
+        <p>Before the GPU mines, it runs a self-test: one dispatch hashes a range of nonces and the winning hash must match the CPU's SHA-256 bit for bit, or the GPU stays off. Every GPU proof is checked on the CPU again before it is sent.</p>
+        <p>Mining stops when you press Stop or close the tab. Nothing runs in the background and nothing is installed.</p>
+        <p>The <a class="g" href="/rig">Rig</a> page measures this device the way the miner uses it: one thread, every thread count up to all of them, then the GPU, and saves the best setting for the miner. The <a class="g" href="/proofs">Proofs</a> page lists the newest accepted proofs and re-checks any proof with your browser's own WebCrypto SHA-256, which shares no code with the miner. Every accepted proof in the miner's log links straight to it.</p>
+      </section>
+      <section id="windows">
+        <div class="eye">04 — Rewards</div>
+        <h2>Windows and rewards</h2>
+        <p>Time is cut into 60-second windows. In each window, your share is your credited work divided by all credited work. Creator fees from $MINE trading fund the payouts:</p>
+<pre>miners   80%   paid per window, by share of work
+burn     10%   buys $MINE and burns it
+infra    10%   servers and RPC that check proofs
+your SOL = window fees × 80% × your work ÷ all work</pre>
+        <p>A wallet needs to hold <b>100,000 $MINE</b> when a window is paid to receive its share. Mining without holding still counts as work and shows on the pool, but that share is not paid.</p>
+        <p><b>Not built yet:</b> the payout sender. The pool's ledger of work per wallet per window is live; the transfer of SOL at window close is switched on at launch, together with the reward wallet, and every payout will be listed on the Pool page with its transaction.</p>
+      </section>
+      <section id="rejects">
+        <div class="eye">05 — Verdicts</div>
+        <h2>Rejections</h2>
+        <p>Every proof gets a verdict in the miner's log. Rejected proofs earn nothing.</p>
+        <div class="rej">
+          <div><b>unknown challenge</b>The token was not signed by this pool, or was altered.</div>
+          <div><b>expired</b>The seed is older than ten minutes. The miner fetches a new one before this happens.</div>
+          <div><b>below target</b>The pool's own hash has fewer zero bits than the challenge's target.</div>
+          <div><b>malformed</b>The nonce is not a 64-bit unsigned number.</div>
+          <div><b>duplicate</b>That nonce was already credited for that challenge.</div>
+          <div><b>pool offline</b>The request did not reach the pool. The miner keeps hashing and retries with the next proof.</div>
+        </div>
+      </section>
+      <section id="vault">
+        <div class="eye">06 — Storage</div>
+        <h2>The vault</h2>
+        <p>An Ed25519 address is a public key. Shor's algorithm on a large enough quantum computer recovers the private key from it. A Winternitz one-time signature is built only from a hash function, where the best known quantum attack (Grover) gets a square-root speed-up, not a break.</p>
+<pre>link       H(x) = Keccak-256(x), first 28 bytes
+secrets    s_0 … s_33   (derived from a 32-byte seed in your key file)
+public     p_i = H^256(s_i)
+root       R = Keccak-256(p_0 ‖ … ‖ p_33)
+vault      program address with seeds [R] under the vault program
+digits     d_0 … d_31 = Keccak-256(message); C = Σ(255 − d_i); d_32 = C ≫ 8; d_33 = C & 255
+sign       σ_i = H^(256 − d_i)(s_i)            34 × 28 = 952 bytes
+verify     Keccak-256(H^(d_0)(σ_0) ‖ … ‖ H^(d_33)(σ_33)) = R</pre>
+        <p>The checksum is what stops forgery: anyone can hash a revealed link further, which lowers a digit, but lowering a message digit raises the checksum, and raising a digit means reversing Keccak.</p>
+        <p>The vault address is a program address: SHA-256 of the root, a bump byte, the program id and "ProgramDerivedAddress", picked so it lies off the ed25519 curve. No private key exists for it; only the program can move its SOL, and only with a valid signature.</p>
+        <p>The program (<a class="g" href="https://solscan.io/account/EvB3Ssbh15KNTH6rsE3qQnidimUBNvT8hypfxfZakZDn" target="_blank" rel="noopener">EvB3…akZDn</a>) takes three instructions: <b>open</b> (0, root, bump), <b>split</b> (1, signature, amount, bump) and <b>close</b> (2, signature, bump), where close signs the 32-byte refund address. A key signs <b>once</b>: a split sends part of the SOL out and the rest to a fresh vault.</p>
+        <p>The vault page makes the key, derives the address, saves the key file, reads the balance from mainnet, self-tests the scheme and produces the signed close data. The program is open source, upgradeable and not audited, so the app keeps each vault at 0.1 SOL or less.</p>
+      </section>
+      <section id="qday">
+        <div class="eye">07 — Timeline</div>
+        <h2>Q-Day</h2>
+        <p>On December 2, 2026 the NSA, CISA and ONCD advised an immediate move to post-quantum cryptography. Solana has set <b>March 31, 2027</b> as its date for post-quantum asset security on mainnet. Nobody knows when a quantum computer large enough to break Ed25519 will exist; the point of a vault is not having to guess.</p>
+      </section>
+      <section id="api">
+        <div class="eye">08 — Developers</div>
+        <h2>API</h2>
+<pre>POST /api/challenge   { wallet, bits? }      → { token, seed, bits, expires, windowMs }
+POST /api/proof       { token, nonce }        → { ok, hash, zeros, bits, credit, window } | { ok:false, reason }
+GET  /api/pool                                → { rate, miners, proofsPerMin, window, leaders, lastWindows }
+GET  /api/vault?address=                      → { exists, lamports, sol, owner }
+GET  /api/holdings?owner=                     → { sol, tokens }</pre>
+        <p>Anyone can write their own miner against these endpoints. The pool checks proofs the same way whoever sent them.</p>
+      </section>
+      <section id="risks">
+        <div class="eye">09 — Read this</div>
+        <h2>Risks</h2>
+        <ul>
+          <li>Mining uses your CPU and GPU: power, heat and battery. Browser mining earns little next to dedicated hardware; the share is what matters.</li>
+          <li>Rewards depend on trading fees. No volume, no SOL. Nothing here is a promise of income.</li>
+          <li>The vault program is unaudited and upgradeable. Keep amounts small. Lose the key file and the vault cannot be opened by anyone.</li>
+          <li>A Winternitz key that signs two different messages leaks enough to forge a third. The app refuses a second message for the same key.</li>
+          <li>$MINE is a memecoin. Not financial advice.</li>
+        </ul>
+      </section>
+      <section id="faq">
+        <div class="eye">10 — Questions</div>
+        <h2>FAQ</h2>
+        <p><b>Does my key leave the browser?</b> No. The vault key is made with your browser's random number generator and only leaves the tab when you download the key file.</p>
+        <p><b>Can I mine on a phone?</b> Yes, with fewer threads. Phones throttle when hot, so the measured rate drops over time.</p>
+        <p><b>Do I need to connect a wallet?</b> No. You can paste any address to mine for it. Connecting only fills the address for you and lets the page read your $MINE balance.</p>
+        <p><b>Why do the shares look small?</b> Your share of a window is your work over everyone's. More threads or the GPU raise it; refreshing the page does not.</p>
+        <p><b>Can someone mine for my wallet?</b> Yes, and it only ever pays your wallet. A proof can't be moved to another address.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script>
+(function () {
+  const links = [...document.querySelectorAll('.toc a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const on = () => { let i = 0; secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top < 160) i = j; }); links.forEach((a, j) => a.classList.toggle('on', j === i)); };
+  addEventListener('scroll', on, { passive: true }); on();
+})();
+</script>
+</body>
+</html>

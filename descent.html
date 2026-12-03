@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINE</title>
+<meta name="description" content="Mine SOL in your browser with real SHA-256 proofs. Keep it in a quantum-safe Winternitz vault.">
+<meta name="theme-color" content="#070807">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/fav-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/fav-192.png">
+<link rel="apple-touch-icon" href="/fav-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MINE">
+<meta property="og:description" content="Mine SOL in your browser. Keep it in a quantum-safe vault.">
+<meta property="og:image" content="/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MINE">
+<meta name="twitter:image" content="/og.jpg">
+<link rel="preload" href="/assets/fonts/Gelasio.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/assets/fonts/JBM.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/assets/css/m.css?v=4">
+</head>
+<body class="home">
+<main class="desc" id="desc">
+
+  <section class="lvl hero" id="surface" data-depth="0" data-name="Surface">
+    <canvas id="shaft" aria-hidden="true"></canvas>
+    <div class="in">
+      <h1 class="wordmark" aria-label="mine"><span style="--i:0">m</span><span style="--i:1">i</span><span style="--i:2">n</span><span style="--i:3">e</span><i class="c"></i></h1>
+      <p class="tag">Mine SOL in your browser. Keep it in a <b>quantum-safe vault</b>.</p>
+      <div class="cta"><a class="btn pri" href="/mine">Start mining</a><a class="btn sec" href="/vault">Open a vault</a></div>
+      <div class="ticker"><span class="dot" id="tDot"></span><span>this device</span><b id="tRate">—</b><button type="button" id="tTest">test my hashrate</button></div>
+    </div>
+    <a class="scrollcue" href="#pick">DESCEND<i></i></a>
+  </section>
+
+  <section class="lvl" id="pick" data-depth="64" data-name="Pick">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">01 — The pick <span class="d">−64 m</span></div>
+    <h2 class="h rv" style="--d:1">Your browser swings a <em>SHA-256</em> pick.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">The pool hands your wallet a fresh seed. Your device hashes seed, wallet and a counting nonce until a hash starts with enough zero bits. That hash is a proof: the server checks it with one hash of its own and credits the work to your wallet.</p>
+    </div>
+    <div class="cols">
+      <div class="steps4" id="steps">
+        <div class="s4 rv" style="--d:1"><i>01</i><div><b>Connect</b><p>Your address is inside every hash, so a proof can only ever pay the wallet that found it.</p></div></div>
+        <div class="s4 rv" style="--d:2"><i>02</i><div><b>Take a seed</b><p>The pool signs a fresh 32-byte seed for your wallet. It expires in ten minutes and can't be reused.</p></div></div>
+        <div class="s4 rv" style="--d:3"><i>03</i><div><b>Swing</b><p>Every CPU thread and the GPU try nonces. A hash with the target's zero bits up front is a proof.</p></div></div>
+        <div class="s4 rv" style="--d:4"><i>04</i><div><b>Get credited</b><p>Each proof adds 2<sup>target</sup> work to your share of the current 60-second window.</p></div></div>
+      </div>
+      <div class="pn rv" style="--d:2">
+        <div class="pn-h">SHA-256 · this tab <em><span class="dot on"></span><span id="sCount">0</span> hashed</em></div>
+        <div class="stream" id="stream" aria-hidden="true"></div>
+      </div>
+    </div>
+    <pre class="algo rv"><span class="c">// one proof</span>
+preimage = seed<span class="c">(32)</span> ‖ wallet<span class="c">(32)</span> ‖ nonce<span class="c">(8, little-endian)</span>
+hash     = <span class="k">SHA-256</span>(preimage)
+proof    = zero_bits(hash) ≥ target ≥ <span class="k">24</span>
+credit   = 2<sup>target</sup></pre>
+  </section>
+
+  <section class="lvl" id="rig" data-depth="128" data-name="Rig">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">02 — The rig <span class="d">−128 m</span></div>
+    <h2 class="h rv" style="--d:1">Every core. And the <em>GPU</em>.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">The miner runs one worker per CPU thread and, where the browser has WebGPU, a compute shader that does the same SHA-256 on thousands of GPU threads at once. Nothing to install. It stops the moment you close the tab.</p>
+    </div>
+    <div class="cols">
+      <div class="pn rv">
+        <div class="pn-h">Threads <em id="lanesState"><span class="dot"></span>idle</em></div>
+        <div class="track lanes"><canvas id="lanes" aria-hidden="true"></canvas></div>
+      </div>
+      <div class="rv" style="--d:1">
+        <div class="stats rig-st">
+          <div class="st"><span>CPU threads</span><b id="rThreads">—</b><small>this device</small></div>
+          <div class="st"><span>WebGPU</span><b id="rGpu">—</b><small id="rGpuNote">checking…</small></div>
+          <div class="st"><span>One thread</span><b id="rOne">—</b><small>measured</small></div>
+          <div class="st"><span>All threads</span><b id="rAll">—</b><small id="rEvery">measured</small></div>
+        </div>
+        <div class="rig-go"><button type="button" class="btn pri" id="rTest">Test this device</button><a class="btn sec" href="/mine">Open the miner</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lvl" id="cart" data-depth="192" data-name="Cart">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">03 — The cart <span class="d">−192 m</span></div>
+    <h2 class="h rv" style="--d:1">Every 60 seconds, the cart <em>leaves</em>.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">Rewards are SOL from $MINE creator fees. The pool closes a window every minute, and your cut of it is your work divided by everyone's. Wallets holding at least 100,000 $MINE are paid.</p>
+    </div>
+    <div class="track rv" style="margin-top:40px"><canvas id="carts" aria-hidden="true"></canvas></div>
+    <div class="split">
+      <div class="sp rv" style="--d:1"><b class="g" data-count="80" data-suf="%">0%</b><span>Miners</span><p>Paid every window, split by work.</p><div class="bar"><i style="background:var(--green)" data-w="80"></i></div></div>
+      <div class="sp rv" style="--d:2"><b class="au" data-count="10" data-suf="%">0%</b><span>Burn</span><p>Buys $MINE and burns it.</p><div class="bar"><i style="background:var(--gold)" data-w="10"></i></div></div>
+      <div class="sp rv" style="--d:3"><b class="i2" data-count="10" data-suf="%">0%</b><span>Infra</span><p>Servers and RPC that check your proofs.</p><div class="bar"><i style="background:var(--ink2)" data-w="10"></i></div></div>
+    </div>
+    <pre class="algo rv">your SOL = window fees × <span class="k">80%</span> × your work ÷ all work</pre>
+  </section>
+
+  <section class="lvl" id="vault" data-depth="256" data-name="Vault">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">04 — The vault <span class="d">−256 m</span></div>
+    <h2 class="h rv" style="--d:1">Keep it where a quantum computer <em>can't</em> dig.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">A normal Solana wallet is an Ed25519 key, and its address is the public key. Shor's algorithm on a large enough quantum computer turns that public key back into the private one. A Winternitz vault is locked with hash chains instead: no curve, nothing for Shor to solve.</p>
+    </div>
+    <div class="vs">
+      <div class="vcard bad rv" style="--d:1">
+        <span class="tagl rd">Ed25519 wallet</span>
+        <h3>The address is the lock.</h3>
+        <p>Every wallet you use today. The public key is on chain the moment it receives anything, so a future quantum computer only needs that key to find yours.</p>
+        <canvas id="curve" aria-hidden="true"></canvas>
+      </div>
+      <div class="vcard good rv" style="--d:2">
+        <span class="tagl g">Winternitz vault</span>
+        <h3>The lock is a hash chain.</h3>
+        <p>34 chains of Keccak, 256 links each. Spending shows one link per chain, and walking back up a chain means reversing a hash. Quantum computers only get a square-root speed-up on that.</p>
+        <canvas id="chains" aria-hidden="true"></canvas>
+      </div>
+    </div>
+    <div class="stats vfacts rv">
+      <div class="st"><span>Chains</span><b data-count="34">0</b><small>32 digits + 2 checksum</small></div>
+      <div class="st"><span>Signature</span><b data-count="952" data-suf=" B">0</b><small>34 × 28-byte links</small></div>
+      <div class="st"><span>Link hash</span><b>Keccak</b><small>256, cut to 224 bits</small></div>
+      <div class="st"><span>Keys</span><b>1 / spend</b><small>every spend moves to a fresh vault</small></div>
+    </div>
+    <div class="rig-go rv"><a class="btn au" href="/vault">Open a vault</a><a class="btn sec" href="/docs#vault">How it works</a></div>
+  </section>
+
+  <section class="lvl" id="qday" data-depth="384" data-name="Q-Day">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">05 — Q-Day <span class="d">−384 m</span></div>
+    <h2 class="h rv" style="--d:1">Solana picked a <em>date</em>.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">March 31, 2027 is Solana's date for post-quantum asset security on mainnet. Coins that are already in a hash-locked vault don't have to rush.</p>
+    </div>
+    <div class="cd" id="cd">
+      <div class="rv" style="--d:1"><b id="cdD">—</b><span>Days</span></div>
+      <div class="rv" style="--d:2"><b id="cdH">—</b><span>Hours</span></div>
+      <div class="rv" style="--d:3"><b id="cdM">—</b><span>Minutes</span></div>
+      <div class="rv" style="--d:4"><b id="cdS">—</b><span>Seconds</span></div>
+    </div>
+    <div class="tl">
+      <div class="te rv"><time>Dec 2, 2026</time><p><b>NSA, CISA and ONCD</b> advise an immediate move to post-quantum cryptography.</p></div>
+      <div class="te rv" style="--d:1"><time>Dec 3, 2026</time><p><b>Solana</b> sets March 31, 2027 for post-quantum asset security on mainnet.</p></div>
+      <div class="te now rv" style="--d:2"><time>Now</time><p><b>MINE</b>: mine in the browser, keep it in a Winternitz vault.</p></div>
+      <div class="te fut rv" style="--d:3"><time>Mar 31, 2027</time><p><b>Solana mainnet</b>: the post-quantum date.</p></div>
+    </div>
+  </section>
+
+  <section class="lvl" id="core" data-depth="512" data-name="Core">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">06 — The core <span class="d">−512 m</span></div>
+    <h2 class="h rv" style="--d:1">The pool, <em>live</em>.</h2>
+    </div>
+    <p class="lede rv" style="--d:2" id="coreLede">Every number down here comes from the pool's own store. Before launch, proofs are checked and credited as work, and nothing is paid out.</p>
+    </div>
+    <div class="stats rv" style="margin-top:40px">
+      <div class="st"><span>Pool rate</span><b id="pRate">—</b><small>last full window</small></div>
+      <div class="st"><span>Miners</span><b id="pMiners">—</b><small>last full window</small></div>
+      <div class="st"><span>Proofs</span><b id="pProofs">—</b><small>last full window</small></div>
+      <div class="st"><span>Window closes</span><b id="pWin">—</b><small id="pWinN">window —</small></div>
+    </div>
+    <div class="core">
+      <div class="pn rv">
+        <div class="pn-h">Top wallets · last hour <em id="pState"><span class="dot"></span>connecting</em></div>
+        <div id="pLead"><div class="empty">Reading the pool…</div></div>
+      </div>
+      <div class="pn rv" style="--d:1">
+        <div class="pn-h">Work per window <em>last 8 · miners below</em></div>
+        <div class="wins" id="pWins"></div>
+      </div>
+    </div>
+    <div class="pn feedp rv">
+      <div class="pn-h">Latest proofs <em id="pFeedN">—</em></div>
+      <div class="feed" id="pFeed"><div class="empty">Reading the pool…</div></div>
+    </div>
+    <div class="end">
+      <img src="/assets/img/mark.png" alt="" width="120" height="120">
+      <h2 class="rv">Pick it up.</h2>
+      <div class="ca-slot" id="caSlot"></div>
+      <div class="cta rv" style="--d:1"><a class="btn pri" href="/mine">Start mining</a><a class="btn sec" href="/docs">Read the docs</a></div>
+    </div>
+  </section>
+
+</main>
+<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/wallet.js?v=1"></script>
+<script src="/assets/js/sha.js?v=1"></script>
+<script src="/assets/js/gpu.js?v=1"></script>
+<script src="/assets/js/shaft.js?v=2"></script>
+<script src="/assets/js/home.js?v=2"></script>
+</body>
+</html>
