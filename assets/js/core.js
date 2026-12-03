@@ -69,15 +69,22 @@
     const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtN(to * e, d) + suf; if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  // latest-proofs feed (home + pool): new rows slide in, times tick on their own
+  // live activity feed (home + pool + proofs): accepted proofs, plus a row for every cart (60 s window) that left
+  // with work in it when the caller passes the pool's lastWindows. New rows slide in, times tick on their own.
   const seenFeed = new Set();
-  M.feed = (el, list, cnt) => {
+  M.feed = (el, list, cnt, wins) => {
     if (!el) return;
     const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : Math.round(s / 3600) + 'h ago'; };
-    if (!list || !list.length) { el.innerHTML = '<div class="empty">No proofs yet. Every accepted proof lands here the second the pool checks it.</div>'; if (cnt) cnt.textContent = 'empty'; return; }
-    if (cnt) cnt.textContent = list.length + ' newest';
-    el.innerHTML = list.map(r => { const k = r.t + r.w + r.h, fresh = !seenFeed.has(k); seenFeed.add(k); let z = 0; while (z < r.h.length && r.h[z] === '0') z++;
-      return `<div class="fr${fresh ? ' new' : ''}"><span data-t="${r.t}">${ago(r.t)}</span><span>${esc(short(r.w))}</span><span class="au">${r.b} bits</span><span class="hx"><z>${esc(r.h.slice(0, z))}</z>${esc(r.h.slice(z))}…</span></div>`; }).join('');
+    const ev = (list || []).map(r => ({ t: r.t, r })).concat((wins || []).filter(w => w.work > 0).slice(0, 6).map(w => ({ t: (w.window + 1) * 60000, w }))).sort((a, b) => b.t - a.t).slice(0, 26);
+    if (!ev.length) { el.innerHTML = '<div class="empty">No proofs yet. Every accepted proof lands here the second the pool checks it.</div>'; if (cnt) cnt.textContent = 'empty'; return; }
+    if (cnt) cnt.textContent = (list || []).length + ' newest';
+    const pl = (n, w) => fmtN(n) + ' ' + w + (n === 1 ? '' : 's');
+    el.innerHTML = ev.map(({ t, r, w }) => {
+      const k = r ? r.t + r.w + r.h : 'c' + w.window, fresh = !seenFeed.has(k); seenFeed.add(k);
+      if (w) return `<div class="fr cart${fresh ? ' new' : ''}"><span data-t="${t}">${ago(t)}</span><span>cart left</span><span class="au">${pl(w.proofs, 'proof')}</span><span class="hx">${pl(w.miners, 'miner')} · ${fmtH(w.work / 60)}</span></div>`;
+      let z = 0; while (z < r.h.length && r.h[z] === '0') z++;
+      return `<div class="fr${fresh ? ' new' : ''}"><span data-t="${t}">${ago(t)}</span><span>${esc(short(r.w))}</span><span class="au">${r.b} bits</span><span class="hx"><z>${esc(r.h.slice(0, z))}</z>${esc(r.h.slice(z))}…</span></div>`;
+    }).join('');
   };
   setInterval(() => $$('.fr span[data-t]').forEach(s => { const t = +s.dataset.t, x = Math.max(0, Math.round((Date.now() - t) / 1000)); s.textContent = x < 60 ? x + 's ago' : x < 3600 ? Math.round(x / 60) + 'm ago' : Math.round(x / 3600) + 'h ago'; }), 1000);
   M.toast = msg => {

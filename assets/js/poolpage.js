@@ -22,7 +22,7 @@
       $('#qYouP').textContent = i >= 0 ? (L[i].share * 100).toFixed(2) + '%' : '—';
       $('#qYouR').textContent = i >= 0 ? '#' + (i + 1) + ' of ' + L.length : '—';
       $('#qYouS').textContent = you ? (i >= 0 ? 'mining' : 'idle') : 'not connected';
-      M.feed($('#pFeed'), data.recent, $('#pFeedN'));
+      M.feed($('#pFeed'), data.recent, $('#pFeedN'), data.lastWindows);
       const ws = (data.lastWindows || []).concat([data.window]), peak = Math.max(0, ...ws.map(w => w.work));
       $('#qPeak').textContent = peak ? 'peak ' + fmtWork(peak) : 'quiet';
     } catch (e) {

@@ -327,7 +327,7 @@
       $('#pLead').innerHTML = L.length ? `<table class="lb-t"><thead><tr><th>#</th><th>Wallet</th><th>Work</th><th>Share</th></tr></thead><tbody>${L.slice(0, 8).map((r, i) => `<tr><td>${i + 1}</td><td class="mono">${esc(short(r.wallet))}</td><td>${fmtWork(r.work)}</td><td class="g">${(r.share * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`
         : `<div class="empty">No proofs in the last hour.<br>The first one could be yours. <a class="g" href="/mine">Start mining →</a></div>`;
       const W = (j.lastWindows || []).slice(0, 7).reverse().concat([{ work: j.window.work, miners: j.window.miners, proofs: j.window.proofs, now: true }]), mx = Math.max(1, ...W.map(x => x.work));
-      M.feed($('#pFeed'), j.recent, $('#pFeedN'));
+      M.feed($('#pFeed'), j.recent, $('#pFeedN'), j.lastWindows);
       $('#pWins').innerHTML = W.map(x => `<div class="wb${x.now ? ' now' : ''}" title="${x.now ? 'this window · ' : ''}${fmtN(x.proofs)} proofs"><i style="height:${Math.max(2, x.work / mx * 100)}%"></i><span>${x.now ? 'now' : x.miners}</span></div>`).join('');
     } catch (e) {
       st('', 'offline'); $('#pLead').innerHTML = `<div class="empty">The pool didn't answer.<br><button type="button" class="g" id="pRetry">Retry ↻</button></div>`;

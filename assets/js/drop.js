@@ -200,19 +200,28 @@ void main(){
     return { cam, tgt: t0.map((v, i) => v + (tg[i] - v) * e), z: ZC + 5 * e, roll: Math.sin(live * .5) * .05 * e };
   }
 
+  // film hooks for launch videos (no effect unless called)
+  let fxHeat = 0, fxNoCalm = false;
+  M.dropFx = {
+    hit(x, y) { hitT = 0; hitAt = [x * dpr / cpx, y * dpr / cpy]; },
+    heat(v, x, y) { fxHeat = v; if (x != null) ptr = [x * dpr / cpx, y * dpr / cpy]; },
+    dive() { dive = { t0: performance.now(), href: null }; document.body.classList.add('diving'); },
+    calm(v) { fxNoCalm = !v; },
+  };
+
   // ---------- render loop ----------
   const barEl = $('#gBar'); let pulseT = 9, lastPulse = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (now - last < 15) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (now - last < (window.__filmStep || 15)) return; const dt = Math.min(.1, (now - last) / 1000); last = now;
     const t = T(), c = camAt(t);
     if (dive) {   // the exit: dive into the geode, then load the next page
       const k = Math.min(1, (now - dive.t0) / 760), g = [cpos[0], cpos[1] - 1.2, cpos[2]], e = k * k;
       c.cam = c.cam.map((v, i) => v + (g[i] - v) * e * .9); c.tgt = g; heat = Math.max(heat, k);
-      if (k >= 1 && !dive.gone) { dive.gone = true; location.href = dive.href; }
+      if (k >= 1 && !dive.gone) { dive.gone = true; if (dive.href) location.href = dive.href; }
     }
-    heat += ((holding ? 1 : 0) - heat) * Math.min(1, dt * 6); hitT += dt;
+    heat += (Math.max(holding ? 1 : 0, fxHeat) - heat) * Math.min(1, dt * 6); hitT += dt;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, cols, rows); gl.useProgram(P1.p);
     gl.uniform2f(P1.u.uCells, cols, rows); gl.uniform1f(P1.u.uTime, t); gl.uniform1f(P1.u.uAspect, (cols * cpx) / (rows * cpy));
     gl.uniform3f(P1.u.uCam, ...c.cam); gl.uniform3f(P1.u.uTgt, ...c.tgt); gl.uniform1f(P1.u.uZC, ZC); gl.uniform1f(P1.u.uRoll, c.roll || 0);
@@ -224,7 +233,7 @@ void main(){
     gl.uniform1f(P2.u.uTime, t); gl.uniform1f(P2.u.uBoot, Math.min(1, t / A)); gl.uniform1f(P2.u.uNG, NG);
     gl.uniform1f(P2.u.uHitT, hitT); gl.uniform2f(P2.u.uHit, ...hitAt); gl.uniform2f(P2.u.uPtr, ...ptr); gl.uniform1f(P2.u.uHeat, heat);
     if (shown && t - lastPulse > 3.2) { lastPulse = t; pulseT = 0; } pulseT += dt;
-    gl.uniform1f(P2.u.uFade, 1); gl.uniform4f(P2.u.uCalm, ...(shown ? calmR : [-9, -9, -9, -9])); gl.uniform1f(P2.u.uPulseT, pulseT); gl.uniform1f(P2.u.uRain, Math.min(1, Math.max(0, t - A - B) / Cph));
+    gl.uniform1f(P2.u.uFade, 1); gl.uniform4f(P2.u.uCalm, ...(shown && !fxNoCalm ? calmR : [-9, -9, -9, -9])); gl.uniform1f(P2.u.uPulseT, pulseT); gl.uniform1f(P2.u.uRain, Math.min(1, Math.max(0, t - A - B) / Cph));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // depth gauge and the interface
     const dep = Math.max(0, Math.min(1, (c.z + 2) / (ZC + 7))); barEl.style.transform = `scaleY(${dep})`;
