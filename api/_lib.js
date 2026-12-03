@@ -65,6 +65,16 @@ async function redis(cmds) {
   const r = await fetchT(UP + '/pipeline', { method: 'POST', headers: { authorization: 'Bearer ' + UPT, 'content-type': 'application/json' }, body: JSON.stringify(cmds) }, 6000);
   const j = await r.json(); return j.map(x => x.result);
 }
+// The HMAC secret: MINE_SECRET when set. Otherwise the pool makes its own on first use and keeps it in Redis
+// (SET NX, so every instance agrees on one value); nobody has to create or paste a key. Memory store: per process.
+let secretP = null;
+function ready() {
+  if (process.env.MINE_SECRET || !UP) return Promise.resolve();
+  if (!secretP) secretP = redis([['SET', 'mine:secret', crypto.randomBytes(32).toString('hex'), 'NX'], ['GET', 'mine:secret']])
+    .then(([, s]) => { if (!/^[0-9a-f]{64}$/.test(s || '')) throw new Error('pool secret unavailable'); CFG.secret = s; })
+    .catch(e => { secretP = null; throw e; });
+  return secretP;
+}
 const winOf = t => Math.floor(t / CFG.windowMs);
 async function credit(key, wallet, work, bits, hash) {
   const w = winOf(Date.now()), rec = JSON.stringify({ t: Date.now(), w: wallet, b: bits, h: String(hash || '').slice(0, 20) });
@@ -98,4 +108,4 @@ async function recent(n) {
   if (UP) { const [r] = await redis([['LRANGE', 'recent', '0', String(n - 1)]]); return (r || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean); }
   return mem.recent.slice(0, n);
 }
-module.exports = { recent, fetchT, send, body, CFG, b58, issue, open, digest, lz, credit, windows, winOf, store: UP ? 'redis' : 'memory' };
+module.exports = { recent, fetchT, send, body, CFG, b58, ready, issue, open, digest, lz, credit, windows, winOf, store: UP ? 'redis' : 'memory' };

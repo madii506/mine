@@ -3,6 +3,7 @@
 const L = require('./_lib');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return L.send(res, 405, { error: 'POST only' });
+  try { await L.ready(); } catch (e) { return L.send(res, 502, { ok: false, reason: 'pool offline' }); }
   const b = await L.body(req), t = L.open(b.token);
   if (!t) return L.send(res, 400, { ok: false, reason: 'unknown challenge' });
   if (Date.now() > t.e) return L.send(res, 200, { ok: false, reason: 'expired' });

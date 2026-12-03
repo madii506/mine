@@ -5,5 +5,6 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return L.send(res, 405, { error: 'POST only' });
   const b = await L.body(req), wallet = String(b.wallet || '');
   if (!L.b58(wallet)) return L.send(res, 400, { error: 'a Solana wallet address is required' });
+  try { await L.ready(); } catch (e) { return L.send(res, 502, { error: 'pool store offline' }); }
   L.send(res, 200, { ...L.issue(wallet, b.bits), launched: L.CFG.launched, store: L.store });
 };
