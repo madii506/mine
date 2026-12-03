@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MINE</title>
-<meta name="description" content="How MINE works: browser proof of work, 60-second windows, fees, and Winternitz vaults on Solana.">
+<meta name="description" content="How MINE works: post-quantum mining on Solana. Browser proof of work, 60-second windows, fees, Winternitz vaults, the threat model and how to verify every piece.">
 <meta name="theme-color" content="#070807">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
@@ -14,14 +14,14 @@
 <meta property="og:image" content="/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/Gelasio.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/css/m.css?v=4">
+<link rel="stylesheet" href="/assets/css/m.css?v=5">
 </head>
 <body class="page-docs">
 <main class="app">
   <div class="ph"><div><h1>Docs</h1><p>Everything MINE does, the exact math behind it, and what is not built yet.</p></div></div>
   <div class="doc">
     <nav class="toc" aria-label="Contents">
-      <a href="#what">What MINE is</a><a href="#proofs">Proofs</a><a href="#rig">The rig</a><a href="#windows">Windows and rewards</a><a href="#rejects">Rejections</a><a href="#vault">The vault</a><a href="#qday">Q-Day</a><a href="#api">API</a><a href="#risks">Risks</a><a href="#faq">FAQ</a>
+      <a href="#what">What MINE is</a><a href="#proofs">Proofs</a><a href="#rig">The rig</a><a href="#windows">Windows and rewards</a><a href="#rejects">Rejections</a><a href="#vault">The vault</a><a href="#limits">What it proves</a><a href="#threats">Threat model</a><a href="#verify">Verify it yourself</a><a href="#qday">Q-Day</a><a href="#api">API</a><a href="#risks">Risks</a><a href="#faq">FAQ</a>
     </nav>
     <div>
       <section id="what">
@@ -91,13 +91,75 @@ verify     Keccak-256(H^(d_0)(σ_0) ‖ … ‖ H^(d_33)(σ_33)) = R</pre>
         <p>The program (<a class="g" href="https://solscan.io/account/EvB3Ssbh15KNTH6rsE3qQnidimUBNvT8hypfxfZakZDn" target="_blank" rel="noopener">EvB3…akZDn</a>) takes three instructions: <b>open</b> (0, root, bump), <b>split</b> (1, signature, amount, bump) and <b>close</b> (2, signature, bump), where close signs the 32-byte refund address. A key signs <b>once</b>: a split sends part of the SOL out and the rest to a fresh vault.</p>
         <p>The vault page makes the key, derives the address, saves the key file, reads the balance from mainnet, self-tests the scheme and produces the signed close data. The program is open source, upgradeable and not audited, so the app keeps each vault at 0.1 SOL or less.</p>
       </section>
+      <section id="limits">
+        <div class="eye">07 — Limits</div>
+        <h2>What it proves, and what it doesn't</h2>
+        <p>"Quantum-safe" is a big claim. This is exactly where it holds and where it stops.</p>
+        <div class="bed">
+          <div class="bcol yes">
+            <h3><i>✓</i>Proves</h3>
+            <ul>
+              <li><b>Work happened.</b> A valid proof is a SHA-256 hash whose leading zero bits meet the target. Finding one takes 2<sup>target</sup> tries on average; checking it takes one hash, by anyone, with any SHA-256.</li>
+              <li><b>For one wallet.</b> The wallet's 32 bytes are inside the preimage, so nobody, the pool included, can move a proof to another address.</li>
+              <li><b>Fresh, signed seeds.</b> Every challenge is signed by the pool and expires in ten minutes, and each nonce is credited once. Old or invented seeds are rejected.</li>
+              <li><b>No key to steal.</b> A vault address is a program address picked off the ed25519 curve. No private key exists for it, so Shor's algorithm has nothing to recover.</li>
+              <li><b>Only a hash chain opens it.</b> The program rebuilds the root from the 952-byte signature with Keccak and checks that the vault's address comes from that root before any SOL moves. Close signs the refund address, so a copied signature can't send the SOL anywhere else.</li>
+            </ul>
+          </div>
+          <div class="bcol not">
+            <h3><i>✗</i>Doesn't</h3>
+            <ul>
+              <li><b>Make your wallet quantum-safe.</b> Phantom, Solflare and every other Solana wallet still use an Ed25519 key. Only SOL held in a vault is behind hash chains, and every transaction, the one that closes a vault included, is still paid for by a normal wallet.</li>
+              <li><b>Promise the program won't change.</b> The vault program is open source, unaudited and upgradeable by its upgrade authority. A new version could change the rules for every vault, which is why the app caps each vault at 0.1 SOL.</li>
+              <li><b>Remove trust in the pool.</b> The pool issues challenges and keeps the ledger of work per wallet per window. Every accepted proof is public and re-checkable, but the totals live on the pool's server until payouts are on chain.</li>
+              <li><b>Pay before launch.</b> Work is credited now. SOL is paid from $MINE creator fees once the coin exists and the payout sender is switched on.</li>
+              <li><b>Guard your key file.</b> The vault key lives in your tab and in the file you download. Lose the file and nobody can open the vault; leak it and anyone can.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section id="threats">
+        <div class="eye">08 — Threats</div>
+        <h2>Threat model</h2>
+        <p>Each threat, what stands in its way, and how far that goes.</p>
+        <table class="tmod">
+          <thead><tr><th>Threat</th><th>What stands in the way</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Threat">A quantum computer turns a public key back into the private key (Shor)</td><td data-l="Defence">Vault addresses have no key, and spending needs a Keccak hash-chain signature. Your normal wallet has no such protection.</td><td data-l="Status"><span class="tm-y">Covered for vaults</span></td></tr>
+            <tr><td data-l="Threat">Quantum search against Keccak (Grover)</td><td data-l="Defence">Each link is 224 bits. Grover only gives a square-root speed-up: about 2<sup>112</sup> tries, a few bits fewer when attacking many links at once.</td><td data-l="Status"><span class="tm-y">Covered</span></td></tr>
+            <tr><td data-l="Threat">Forging a new vault signature from a published one</td><td data-l="Defence">The two checksum chains: lowering any message digit raises the checksum, and raising one means reversing Keccak.</td><td data-l="Status"><span class="tm-y">Covered</span></td></tr>
+            <tr><td data-l="Threat">One key signing two different messages</td><td data-l="Defence">The app refuses a second message for the same key, and a split moves the rest to a fresh vault. Reusing a key file in another tool is on you.</td><td data-l="Status"><span class="tm-p">Partly</span></td></tr>
+            <tr><td data-l="Threat">Redirecting a vault's SOL with a copied signature</td><td data-l="Defence">Close signs the 32-byte refund address. A different address fails the check.</td><td data-l="Status"><span class="tm-y">Covered</span></td></tr>
+            <tr><td data-l="Threat">Crediting someone else's proof to another wallet</td><td data-l="Defence">The wallet is part of the hashed preimage.</td><td data-l="Status"><span class="tm-y">Covered</span></td></tr>
+            <tr><td data-l="Threat">Replayed, expired or invented challenges</td><td data-l="Defence">HMAC-signed tokens, a ten-minute expiry and one credit per nonce.</td><td data-l="Status"><span class="tm-y">Covered</span></td></tr>
+            <tr><td data-l="Threat">The pool miscounting work</td><td data-l="Defence">Every accepted proof is listed and re-checkable with WebCrypto. The ledger itself runs on the pool's server.</td><td data-l="Status"><span class="tm-p">Partly</span></td></tr>
+            <tr><td data-l="Threat">The vault program being upgraded</td><td data-l="Defence">Open source, but unaudited and upgradeable. The app caps each vault at 0.1 SOL.</td><td data-l="Status"><span class="tm-n">Not covered</span></td></tr>
+            <tr><td data-l="Threat">A lost key file</td><td data-l="Defence">No recovery exists, by design. Keep copies offline.</td><td data-l="Status"><span class="tm-n">Not covered</span></td></tr>
+            <tr><td data-l="Threat">Malware or an extension reading the tab</td><td data-l="Defence">The key is made in the tab and never sent anywhere, but code running in your browser can see it.</td><td data-l="Status"><span class="tm-n">Not covered</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="verify">
+        <div class="eye">09 — Checks</div>
+        <h2>Verify it yourself</h2>
+        <p>None of this needs our word. Five checks, from a single proof to the program itself.</p>
+        <ol class="vfy">
+          <li><b>A proof, in the browser.</b> Open any accepted proof from the miner's log, or copy one from the <a class="g" href="/proofs">Proofs</a> page. The checker rebuilds the 72 bytes and hashes them with your browser's WebCrypto, which shares no code with the miner.</li>
+          <li><b>A proof, anywhere.</b> Any language with SHA-256 and base58 does it in a few lines:
+<pre>hash  = SHA-256( seed ‖ base58_decode(wallet) ‖ nonce as 8 bytes, little-endian )
+valid = leading_zero_bits(hash) ≥ target</pre></li>
+          <li><b>A vault address.</b> Your key file lists the root and the vault. <code>PublicKey.findProgramAddressSync([root], EvB3…akZDn)</code> in @solana/web3.js must return the same address and bump.</li>
+          <li><b>A signature.</b> Before the vault page shows a close, it checks its own signature: it walks each revealed link d<sub>i</sub> more steps and compares Keccak-256 of the 34 ends with the root. The program repeats that check on chain, and a wrong signature fails the whole transaction.</li>
+          <li><b>The program.</b> Look up <a class="g" href="https://solscan.io/account/EvB3Ssbh15KNTH6rsE3qQnidimUBNvT8hypfxfZakZDn" target="_blank" rel="noopener">EvB3…akZDn</a> on Solscan to see that it is an upgradeable program and which account holds its upgrade authority.</li>
+        </ol>
+      </section>
       <section id="qday">
-        <div class="eye">07 — Timeline</div>
+        <div class="eye">10 — Timeline</div>
         <h2>Q-Day</h2>
         <p>On December 2, 2026 the NSA, CISA and ONCD advised an immediate move to post-quantum cryptography. Solana has set <b>March 31, 2027</b> as its date for post-quantum asset security on mainnet. Nobody knows when a quantum computer large enough to break Ed25519 will exist; the point of a vault is not having to guess.</p>
       </section>
       <section id="api">
-        <div class="eye">08 — Developers</div>
+        <div class="eye">11 — Developers</div>
         <h2>API</h2>
 <pre>POST /api/challenge   { wallet, bits? }      → { token, seed, bits, expires, windowMs }
 POST /api/proof       { token, nonce }        → { ok, hash, zeros, bits, credit, window } | { ok:false, reason }
@@ -107,7 +169,7 @@ GET  /api/holdings?owner=                     → { sol, tokens }</pre>
         <p>Anyone can write their own miner against these endpoints. The pool checks proofs the same way whoever sent them.</p>
       </section>
       <section id="risks">
-        <div class="eye">09 — Read this</div>
+        <div class="eye">12 — Read this</div>
         <h2>Risks</h2>
         <ul>
           <li>Mining uses your CPU and GPU: power, heat and battery. Browser mining earns little next to dedicated hardware; the share is what matters.</li>
@@ -118,7 +180,7 @@ GET  /api/holdings?owner=                     → { sol, tokens }</pre>
         </ul>
       </section>
       <section id="faq">
-        <div class="eye">10 — Questions</div>
+        <div class="eye">13 — Questions</div>
         <h2>FAQ</h2>
         <p><b>Does my key leave the browser?</b> No. The vault key is made with your browser's random number generator and only leaves the tab when you download the key file.</p>
         <p><b>Can I mine on a phone?</b> Yes, with fewer threads. Phones throttle when hot, so the measured rate drops over time.</p>
@@ -129,7 +191,7 @@ GET  /api/holdings?owner=                     → { sol, tokens }</pre>
     </div>
   </div>
 </main>
-<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/core.js?v=4"></script>
 <script src="/assets/js/wallet.js?v=1"></script>
 <script>
 (function () {

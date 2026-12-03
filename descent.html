@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MINE</title>
-<meta name="description" content="Mine SOL in your browser with real SHA-256 proofs. Keep it in a quantum-safe Winternitz vault.">
+<meta name="description" content="Post-quantum mining on Solana. Mine SOL in your browser with real SHA-256 proofs and keep it in a hash-locked Winternitz vault.">
 <meta name="theme-color" content="#070807">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/fav-32.png">
@@ -13,14 +13,14 @@
 <link rel="apple-touch-icon" href="/fav-180.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MINE">
-<meta property="og:description" content="Mine SOL in your browser. Keep it in a quantum-safe vault.">
+<meta property="og:description" content="Post-quantum mining on Solana. Mine SOL in your browser, keep it in a hash-locked vault.">
 <meta property="og:image" content="/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MINE">
 <meta name="twitter:image" content="/og.jpg">
 <link rel="preload" href="/assets/fonts/Gelasio.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="/assets/fonts/JBM.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/assets/css/m.css?v=4">
+<link rel="stylesheet" href="/assets/css/m.css?v=5">
 </head>
 <body class="home">
 <main class="desc" id="desc">
@@ -153,9 +153,39 @@ credit   = 2<sup>target</sup></pre>
     </div>
   </section>
 
+  <section class="lvl" id="bedrock" data-depth="448" data-name="Bedrock">
+    <div class="hd"><div class="hd-l">
+    <div class="eye rv">06 — Bedrock <span class="d">−448 m</span></div>
+    <h2 class="h rv" style="--d:1">What it <em>proves</em>. What it doesn't.</h2>
+    </div>
+    <p class="lede rv" style="--d:2">Quantum-safe is a big claim. This is exactly where it holds and where it stops. Every line is checkable, and the full threat model is in the docs.</p>
+    </div>
+    <div class="bed">
+      <div class="bcol yes rv" style="--d:1">
+        <h3><i>✓</i>Proves</h3>
+        <ul>
+          <li><b>Work happened.</b> A proof is a hash with the target's zero bits up front. One SHA-256 checks it, and anyone can run that hash.</li>
+          <li><b>For one wallet.</b> Your address is inside the hash. Change it and the proof is gone.</li>
+          <li><b>No key to steal.</b> A vault address sits off the ed25519 curve. There is no private key for Shor's algorithm to recover.</li>
+          <li><b>Only a hash chain opens it.</b> The program rebuilds the vault's root from a 952-byte Keccak signature on chain before any SOL moves.</li>
+        </ul>
+      </div>
+      <div class="bcol not rv" style="--d:2">
+        <h3><i>✗</i>Doesn't</h3>
+        <ul>
+          <li><b>Your wallet is still Ed25519.</b> Only SOL inside a vault is hash-locked. The wallet that funds it is as exposed as it was.</li>
+          <li><b>The program isn't final.</b> It is open source, unaudited and upgradeable, so every vault stays at 0.1 SOL or less.</li>
+          <li><b>The pool is a server.</b> It keeps the count of work. Every proof it accepts is public, and you can check each one.</li>
+          <li><b>Nothing is paid yet.</b> Work is credited now. SOL comes from $MINE creator fees once the coin exists.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="rig-go rv"><a class="btn sec" href="/docs#threats">Threat model</a><a class="btn sec" href="/proofs">Check a proof</a></div>
+  </section>
+
   <section class="lvl" id="core" data-depth="512" data-name="Core">
     <div class="hd"><div class="hd-l">
-    <div class="eye rv">06 — The core <span class="d">−512 m</span></div>
+    <div class="eye rv">07 — The core <span class="d">−512 m</span></div>
     <h2 class="h rv" style="--d:1">The pool, <em>live</em>.</h2>
     </div>
     <p class="lede rv" style="--d:2" id="coreLede">Every number down here comes from the pool's own store. Before launch, proofs are checked and credited as work, and nothing is paid out.</p>
@@ -177,7 +207,7 @@ credit   = 2<sup>target</sup></pre>
       </div>
     </div>
     <div class="pn feedp rv">
-      <div class="pn-h">Latest proofs <em id="pFeedN">—</em></div>
+      <div class="pn-h">Live activity <em id="pFeedN">—</em></div>
       <div class="feed" id="pFeed"><div class="empty">Reading the pool…</div></div>
     </div>
     <div class="end">
@@ -189,11 +219,11 @@ credit   = 2<sup>target</sup></pre>
   </section>
 
 </main>
-<script src="/assets/js/core.js?v=3"></script>
+<script src="/assets/js/core.js?v=4"></script>
 <script src="/assets/js/wallet.js?v=1"></script>
 <script src="/assets/js/sha.js?v=1"></script>
 <script src="/assets/js/gpu.js?v=1"></script>
 <script src="/assets/js/shaft.js?v=2"></script>
-<script src="/assets/js/home.js?v=2"></script>
+<script src="/assets/js/home.js?v=3"></script>
 </body>
 </html>
