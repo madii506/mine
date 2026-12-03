@@ -91,13 +91,19 @@ async function credit(key, wallet, work, bits, hash) {
   mem.recent.unshift(JSON.parse(rec)); if (mem.recent.length > 30) mem.recent.length = 30;
   return { window: w };
 }
+// a window older than the last closed one can't change any more (credit always writes to the current window), so each
+// instance reads it from Redis once and keeps it: a pool read costs a handful of commands instead of 120
+const closed = global.__mineClosed || (global.__mineClosed = new Map());
 async function windows(n) {
   const now = winOf(Date.now()), out = [];
   if (UP) {
-    const cmds = []; for (let i = 0; i < n; i++) cmds.push(['HGETALL', 'w:' + (now - i)], ['HGETALL', 'p:' + (now - i)]);
-    const r = await redis(cmds);
+    const need = []; for (let i = 0; i < n; i++) { const w = now - i; if (i < 2 || !closed.has(w)) need.push(w); }
+    const cmds = []; need.forEach(w => cmds.push(['HGETALL', 'w:' + w], ['HGETALL', 'p:' + w]));
+    const r = await redis(cmds), got = new Map();
     const obj = a => { const o = {}; for (let i = 0; i < (a || []).length; i += 2) o[a[i]] = +a[i + 1]; return o; };
-    for (let i = 0; i < n; i++) out.push({ window: now - i, work: obj(r[2 * i]), proofs: obj(r[2 * i + 1]) });
+    need.forEach((w, j) => { const e = { work: obj(r[2 * j]), proofs: obj(r[2 * j + 1]) }; got.set(w, e); if (w < now - 1) closed.set(w, e); });
+    for (const k of closed.keys()) if (k <= now - n - 2) closed.delete(k);
+    for (let i = 0; i < n; i++) out.push({ window: now - i, ...(got.get(now - i) || closed.get(now - i)) });
     return out;
   }
   for (let i = 0; i < n; i++) { const e = mem.win.get(now - i) || { work: {}, proofs: {} }; out.push({ window: now - i, ...e }); }
